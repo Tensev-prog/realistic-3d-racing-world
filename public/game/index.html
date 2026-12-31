@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>HORIZON VI — Apex Japan</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c101c'/%3E%3Cpath d='M10 46 L26 18 L36 18 L20 46 Z' fill='%23ff2e63'/%3E%3Cpath d='M30 46 L46 18 L54 18 L38 46 Z' fill='%23fff'/%3E%3C/svg%3E" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #0a0c12; color: #f6f7fb;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Roboto', Helvetica, Arial, sans-serif;
+    user-select: none; -webkit-user-select: none;
+  }
+  canvas#gl {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+    touch-action: none;
+  }
+
+  /* Vignette + Rewind + Nitro FX overlays */
+  #fx-vignette {
+    position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 58%, rgba(4,6,12,0.52) 100%);
+    transition: background 0.2s ease;
+  }
+  #fx-speedlines {
+    position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none;
+    opacity: 0; transition: opacity 0.12s ease;
+  }
+  #fx-rewind {
+    position: fixed; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse at center, rgba(255,196,92,0.06) 30%, rgba(255,120,40,0.28) 100%);
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.12s ease;
+  }
+  #fx-rewind.active { opacity: 1; }
+  #fx-rewind .rw-tag {
+    font-size: 26px; font-weight: 900; font-style: italic; letter-spacing: 0.18em;
+    color: #fff; text-shadow: 0 2px 22px rgba(255,140,40,0.95);
+    padding: 8px 24px; border: 2px solid rgba(255,210,120,0.85);
+    background: rgba(16,12,8,0.55); transform: skewX(-12deg);
+    backdrop-filter: blur(8px);
+  }
+  #fx-rain-glass {
+    position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none;
+    opacity: 0; transition: opacity 0.5s ease;
+  }
+
+  /* Shared glass styling */
+  .skew-panel {
+    transform: skewX(-10deg);
+    background: rgba(10, 14, 24, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+  .unskew { transform: skewX(10deg); }
+
+  /* Start / Showroom Overlay */
+  #start-screen {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 24px 28px 24px;
+    background: linear-gradient(180deg, rgba(6,9,18,0.52) 0%, rgba(6,9,18,0.0) 32%, rgba(6,9,18,0.0) 58%, rgba(6,9,18,0.78) 100%);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+  #start-screen.hidden { opacity: 0; pointer-events: none; transform: scale(1.03); }
+
+  .brand-row {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+  }
+  .brand-mark {
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .brand-eyebrow {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.36em; color: #ff8fb1;
+    text-transform: uppercase; text-shadow: 0 1px 10px rgba(0,0,0,0.6);
+  }
+  .brand-title {
+    font-size: clamp(32px, 5vw, 56px); font-weight: 900; font-style: italic;
+    line-height: 0.92; letter-spacing: 0.04em; color: #ffffff;
+    text-shadow: 0 6px 28px rgba(0,0,0,0.6);
+  }
+  .brand-title span { color: #ff4d79; }
+  .brand-sub {
+    margin-top: 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.22em;
+    color: rgba(255,255,255,0.82); text-transform: uppercase;
+  }
+
+  .env-pills {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center;
+  }
+  .chip-group {
+    display: flex; gap: 3px; padding: 3px;
+    background: rgba(10,14,24,0.58); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 999px; backdrop-filter: blur(10px);
+  }
+  .chip {
+    border: none; background: transparent; color: rgba(255,255,255,0.72);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    padding: 6px 11px; border-radius: 999px; cursor: pointer;
+    transition: all 0.18s ease; white-space: nowrap;
+  }
+  .chip:hover { color: #fff; background: rgba(255,255,255,0.1); }
+  .chip.active { background: #ffffff; color: #0a0c12; }
+
+  .showroom-bottom {
+    display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 1160px; margin: 0 auto;
+  }
+  .garage-bar {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px;
+  }
+  .car-cards {
+    display: flex; gap: 8px; overflow-x: auto; max-width: 100%; padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .car-cards::-webkit-scrollbar { display: none; }
+  .car-card {
+    min-width: 158px; padding: 10px 13px; cursor: pointer; text-align: left;
+    background: rgba(12, 16, 28, 0.62); border: 1px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(12px); transform: skewX(-10deg);
+    transition: all 0.2s ease; color: #fff; flex-shrink: 0;
+  }
+  .car-card:hover { background: rgba(28, 36, 56, 0.78); border-color: rgba(255,255,255,0.38); transform: skewX(-10deg) translateY(-2px); }
+  .car-card.active {
+    background: rgba(255, 255, 255, 0.96); color: #0c101c;
+    border-color: #fff; box-shadow: 0 12px 30px rgba(255, 77, 121, 0.35);
+    transform: skewX(-10deg) translateY(-3px);
+  }
+  .car-card .inner { transform: skewX(10deg); }
+  .car-card .c-class { font-size: 10px; font-weight: 800; letter-spacing: 0.16em; opacity: 0.65; }
+  .car-card .c-name { font-size: 14px; font-weight: 900; letter-spacing: 0.03em; margin-top: 1px; }
+  .car-card .c-stats { font-size: 10px; font-weight: 700; margin-top: 4px; opacity: 0.78; font-variant-numeric: tabular-nums; }
+  .car-card.active .c-class { color: #ff2e63; opacity: 1; }
+
+  .launch-controls {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .paint-swatches {
+    display: flex; gap: 6px; padding: 6px 9px;
+    background: rgba(10,14,24,0.58); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 999px; backdrop-filter: blur(10px);
+  }
+  .swatch {
+    width: 18px; height: 18px; border-radius: 50%; cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.35); transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .swatch:hover { transform: scale(1.18); }
+  .swatch.active { border-color: #fff; transform: scale(1.22); box-shadow: 0 0 10px rgba(255,255,255,0.65); }
+
+  .custom-strip {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  }
+  .custom-pill {
+    display: flex; align-items: center; gap: 6px; padding: 3px 6px 3px 10px;
+    background: rgba(10,14,24,0.58); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 999px; backdrop-filter: blur(10px);
+    font-size: 10px; font-weight: 800; letter-spacing: 0.12em; color: rgba(255,255,255,0.62);
+  }
+  .custom-pill button {
+    border: none; background: rgba(255,255,255,0.12); color: #fff;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.06em;
+    padding: 4px 9px; border-radius: 999px; cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .custom-pill button:hover { background: rgba(255,255,255,0.28); }
+  .custom-pill button.active { background: #fff; color: #0a0c12; }
+  .btn-glb {
+    border: 1px dashed rgba(255,255,255,0.34); background: rgba(12,18,30,0.62);
+    color: #9be8ff; font-size: 10px; font-weight: 800; letter-spacing: 0.10em;
+    padding: 6px 12px; border-radius: 999px; cursor: pointer; backdrop-filter: blur(10px);
+    transition: all 0.15s ease;
+  }
+  .btn-glb:hover { background: rgba(0, 180, 240, 0.22); border-color: #9be8ff; color: #fff; }
+  .glb-status { font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.72); letter-spacing: 0.06em; }
+
+  .btn-drive {
+    border: none; cursor: pointer; padding: 14px 42px;
+    background: linear-gradient(135deg, #ff2e63 0%, #ff6b4a 100%);
+    color: #fff; font-size: 17px; font-weight: 900; font-style: italic;
+    letter-spacing: 0.16em; transform: skewX(-12deg);
+    box-shadow: 0 12px 32px rgba(255, 46, 99, 0.48);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+  }
+  .btn-drive:hover { transform: skewX(-12deg) translateY(-2px) scale(1.03); filter: brightness(1.08); box-shadow: 0 16px 38px rgba(255, 46, 99, 0.62); }
+  .btn-drive:active { transform: skewX(-12deg) translateY(0) scale(0.98); }
+  .btn-drive span { display: inline-block; transform: skewX(12deg); }
+
+  .start-meta {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    font-size: 11px; color: rgba(255,255,255,0.72); letter-spacing: 0.08em; flex-wrap: wrap;
+  }
+  .key-hint b {
+    display: inline-block; padding: 1px 6px; margin: 0 2px;
+    background: rgba(255,255,255,0.16); border-radius: 3px; color: #fff; font-weight: 700;
+  }
+
+  /* Active Racing HUD */
+  #hud {
+    position: fixed; inset: 0; z-index: 10; pointer-events: none;
+    opacity: 0; transition: opacity 0.35s ease;
+  }
+  #hud.visible { opacity: 1; }
+
+  /* Top Left: Race Info */
+  #hud-race {
+    position: fixed; top: 18px; left: 22px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .pos-card {
+    display: flex; align-items: baseline; gap: 12px; padding: 8px 18px;
+  }
+  .pos-num {
+    font-size: 38px; font-weight: 900; font-style: italic; line-height: 1;
+    color: #fff; font-variant-numeric: tabular-nums;
+  }
+  .pos-num small { font-size: 16px; color: #ff4d79; font-style: italic; margin-left: 1px; }
+  .pos-of { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.6); }
+  .lap-block { display: flex; flex-direction: column; line-height: 1.1; border-left: 1px solid rgba(255,255,255,0.2); padding-left: 12px; }
+  .lap-label { font-size: 10px; font-weight: 800; letter-spacing: 0.16em; color: rgba(255,255,255,0.6); }
+  .lap-val { font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .time-row {
+    display: flex; gap: 12px; padding: 5px 14px; font-size: 12px; font-weight: 700;
+    font-variant-numeric: tabular-nums; letter-spacing: 0.05em;
+  }
+  .time-row span b { color: rgba(255,255,255,0.58); font-size: 10px; margin-right: 4px; letter-spacing: 0.12em; }
+  #biome-pill {
+    display: inline-block; align-self: flex-start; padding: 4px 12px;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase;
+    color: #ffd1e0;
+  }
+  #surface-pill {
+    display: inline-block; align-self: flex-start; padding: 3px 10px;
+    font-size: 9px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase;
+    color: #6ee7ff; margin-left: 6px;
+  }
+  #hud-pills-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  #warp-bar {
+    display: none; gap: 4px; flex-wrap: wrap; pointer-events: auto; margin-top: 2px; max-width: 340px;
+  }
+  #warp-bar.show { display: flex; }
+  .warp-btn {
+    border: 1px solid rgba(255,255,255,0.2); background: rgba(10,14,24,0.62);
+    color: rgba(255,255,255,0.88); font-size: 9px; font-weight: 800; letter-spacing: 0.12em;
+    padding: 4px 7px; cursor: pointer; transform: skewX(-10deg); backdrop-filter: blur(8px);
+    text-transform: uppercase; transition: all 0.14s ease;
+  }
+  .warp-btn:hover, .warp-btn:active { background: rgba(255,46,99,0.75); border-color: #ff2e63; color: #fff; }
+
+  /* Top Right: Quick Actions */
+  #hud-actions {
+    position: fixed; top: 18px; right: 20px; display: flex; gap: 6px; pointer-events: auto;
+  }
+  .hud-btn {
+    border: 1px solid rgba(255,255,255,0.18); background: rgba(10,14,24,0.56);
+    color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+    padding: 7px 11px; cursor: pointer; backdrop-filter: blur(10px);
+    transform: skewX(-10deg); transition: all 0.15s ease;
+  }
+  .hud-btn span { display: inline-block; transform: skewX(10deg); }
+  .hud-btn:hover { background: rgba(255,255,255,0.2); }
+
+  /* Center Announcements & Skill Chain */
+  #hud-center {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    pointer-events: none; text-align: center;
+  }
+  #skill-box {
+    opacity: 0; transform: translateY(-8px) skewX(-10deg) scale(0.92);
+    transition: all 0.18s ease;
+    background: rgba(12, 16, 28, 0.72); border: 1px solid rgba(255, 196, 84, 0.65);
+    padding: 6px 20px; backdrop-filter: blur(10px);
+  }
+  #skill-box.active { opacity: 1; transform: translateY(0) skewX(-10deg) scale(1); }
+  #skill-box.banked { border-color: rgba(80, 240, 175, 0.85); }
+  .skill-inner { transform: skewX(10deg); display: flex; align-items: baseline; gap: 10px; }
+  #skill-label { font-size: 11px; font-weight: 900; letter-spacing: 0.18em; color: #ffcf5c; }
+  #skill-pts { font-size: 22px; font-weight: 900; font-style: italic; font-variant-numeric: tabular-nums; color: #fff; }
+  #skill-mult { font-size: 16px; font-weight: 900; font-style: italic; color: #ff4d79; }
+  #skill-timer { height: 2px; background: linear-gradient(90deg, #ffcf5c, #ff4d79); width: 100%; margin-top: 3px; transition: width 0.08s linear; }
+
+  #banner-toast {
+    opacity: 0; transform: translateY(10px) scale(0.9); transition: all 0.25s ease;
+    font-size: 15px; font-weight: 900; font-style: italic; letter-spacing: 0.18em;
+    color: #fff; padding: 6px 18px;
+    background: linear-gradient(90deg, rgba(255,46,99,0.85), rgba(255,107,74,0.85));
+    transform-origin: center;
+  }
+  #banner-toast.show { opacity: 1; transform: translateY(0) skewX(-12deg) scale(1); }
+
+  #countdown {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    pointer-events: none; z-index: 15;
+  }
+  #countdown-text {
+    font-size: clamp(72px, 14vw, 140px); font-weight: 900; font-style: italic;
+    color: #fff; text-shadow: 0 8px 40px rgba(255, 46, 99, 0.85);
+    opacity: 0; transform: scale(1.6); transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #countdown-text.pop { opacity: 1; transform: scale(1); }
+
+  #wrong-way {
+    position: fixed; top: 34%; left: 50%; transform: translateX(-50%) skewX(-12deg);
+    background: rgba(220, 28, 52, 0.92); color: #fff;
+    padding: 8px 26px; font-size: 18px; font-weight: 900; letter-spacing: 0.2em;
+    display: none; box-shadow: 0 8px 30px rgba(220,28,52,0.6);
+  }
+
+  /* Bottom Left: Minimap */
+  #hud-map-wrap {
+    position: fixed; bottom: 18px; left: 20px; display: flex; flex-direction: column; gap: 6px;
+  }
+  #minimap {
+    width: 146px; height: 146px; border-radius: 50%;
+    background: rgba(8, 12, 22, 0.62); border: 2px solid rgba(255,255,255,0.22);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  }
+  .score-mini {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.85); text-shadow: 0 1px 6px rgba(0,0,0,0.8);
+    text-align: center; font-variant-numeric: tabular-nums;
+  }
+
+  /* Bottom Right: Forza Tachometer */
+  #hud-tacho {
+    position: fixed; bottom: 16px; right: 20px;
+    width: 214px; height: 182px;
+    display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end;
+  }
+  #tacho-svg { width: 206px; height: 162px; overflow: visible; filter: drop-shadow(0 6px 18px rgba(0,0,0,0.55)); }
+  .tacho-readout {
+    position: absolute; right: 34px; bottom: 32px; text-align: right; line-height: 0.92;
+  }
+  #speed-val {
+    font-size: 52px; font-weight: 900; font-style: italic; color: #fff;
+    font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+    text-shadow: 0 4px 18px rgba(0,0,0,0.65);
+  }
+  #speed-unit { font-size: 11px; font-weight: 800; letter-spacing: 0.22em; color: rgba(255,255,255,0.72); }
+  #gear-badge {
+    position: absolute; right: 20px; bottom: 96px;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(12, 16, 28, 0.85); border: 2px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 900; font-style: italic; color: #fff;
+    transition: border-color 0.08s ease, background 0.08s ease;
+  }
+  #gear-badge.redline { border-color: #ff2e63; background: rgba(255, 46, 99, 0.88); }
+  #nitro-wrap {
+    width: 170px; height: 8px; margin-right: 12px; margin-top: 2px;
+    background: rgba(255,255,255,0.16); transform: skewX(-18deg); overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.28);
+  }
+  #nitro-fill {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, #00d4ff 0%, #5cf2ff 60%, #ffffff 100%);
+    box-shadow: 0 0 12px rgba(0, 212, 255, 0.8);
+    transition: width 0.08s linear;
+  }
+  #nitro-label {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.18em; color: #8eeeff;
+    margin-right: 14px; margin-top: 3px; text-shadow: 0 1px 6px rgba(0,0,0,0.8);
+  }
+
+  /* Finish Modal */
+  #finish-modal {
+    position: fixed; inset: 0; z-index: 30;
+    background: rgba(6, 9, 18, 0.72); backdrop-filter: blur(12px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  #finish-modal.open { display: flex; }
+  .finish-card {
+    width: 100%; max-width: 460px; padding: 28px 30px;
+    background: rgba(14, 19, 32, 0.92); border: 1px solid rgba(255,255,255,0.2);
+    transform: skewX(-6deg); box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+  }
+  .finish-card .inner { transform: skewX(6deg); text-align: center; }
+  .fin-eye { font-size: 11px; font-weight: 800; letter-spacing: 0.3em; color: #ff4d79; }
+  .fin-pos { font-size: 56px; font-weight: 900; font-style: italic; margin: 4px 0 12px; }
+  .fin-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 22px;
+  }
+  .fin-stat {
+    background: rgba(255,255,255,0.06); padding: 10px; border: 1px solid rgba(255,255,255,0.1);
+  }
+  .fin-stat label { display: block; font-size: 10px; letter-spacing: 0.16em; color: rgba(255,255,255,0.6); font-weight: 700; }
+  .fin-stat strong { font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .fin-btns { display: flex; gap: 12px; justify-content: center; }
+
+  /* Mobile Touch Controls */
+  #touch-controls {
+    position: fixed; inset: auto 0 18px 0; z-index: 12; pointer-events: none;
+    display: none; justify-content: space-between; padding: 0 14px; align-items: flex-end;
+  }
+  .touch-group { display: flex; gap: 10px; pointer-events: auto; }
+  .t-btn {
+    width: 58px; height: 58px; border-radius: 50%;
+    background: rgba(12, 16, 28, 0.56); border: 2px solid rgba(255,255,255,0.3);
+    color: #fff; font-size: 12px; font-weight: 900; letter-spacing: 0.06em;
+    backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center;
+    touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none;
+    cursor: pointer; transition: transform 0.08s ease, background 0.1s ease, border-color 0.1s ease;
+  }
+  .t-btn.active { background: rgba(255, 46, 99, 0.85); border-color: #fff; transform: scale(0.93); }
+  .t-btn.gas { width: 66px; height: 84px; border-radius: 18px; background: rgba(22, 175, 110, 0.5); }
+  .t-btn.gas.active { background: rgba(34, 214, 136, 0.85); }
+  .t-btn.brk { width: 56px; height: 64px; border-radius: 16px; background: rgba(235, 52, 82, 0.45); }
+  .t-btn.brk.active { background: rgba(255, 62, 92, 0.88); }
+  .t-btn.nos { width: 50px; height: 50px; background: rgba(0, 180, 240, 0.45); font-size: 10px; }
+  .t-btn.nos.active { background: rgba(45, 222, 255, 0.90); color: #05101c; box-shadow: 0 0 18px rgba(45, 222, 255, 0.85); }
+
+  @media (hover: none) and (pointer: coarse), (max-width: 720px) {
+    #touch-controls.enabled { display: flex; padding: 0 10px; }
+    .touch-group { gap: 7px; }
+    #hud-center { top: 82px; z-index: 11; }
+    #skill-box { padding: 4px 14px; }
+    #skill-pts { font-size: 18px; }
+    #hud-map-wrap { bottom: auto; top: 132px; left: 12px; }
+    #minimap { width: 92px; height: 92px; }
+    #hud-tacho { transform: scale(0.74); transform-origin: bottom right; bottom: 108px; right: 10px; }
+    #hud-actions { top: 14px; right: 10px; gap: 4px; }
+    #hud-actions .hud-btn { padding: 5px 8px; font-size: 10px; }
+    #hud-race { top: 14px; left: 10px; }
+    .key-hint { display: none; }
+    .brand-row { flex-direction: column; }
+    .env-pills { justify-content: flex-start; }
+    #start-screen { padding: 16px; }
+    .custom-strip { gap: 5px; }
+    .custom-pill { padding: 2px 5px 2px 8px; gap: 4px; font-size: 9px; }
+    .custom-pill button { padding: 3px 6px; font-size: 9px; }
+    .btn-glb { padding: 4px 9px; font-size: 9px; }
+  }
+  @media (max-width: 480px) {
+    .t-btn { width: 48px; height: 48px; font-size: 10px; }
+    .t-btn.gas { width: 56px; height: 74px; border-radius: 16px; }
+    .t-btn.brk { width: 48px; height: 58px; border-radius: 14px; }
+    .t-btn.nos { width: 44px; height: 44px; font-size: 9px; }
+    .time-row { padding: 4px 10px; font-size: 10px; }
+    .time-row span:nth-child(2) { display: none; }
+    #hud-actions .hud-btn { padding: 4px 6px; font-size: 9px; letter-spacing: 0.04em; }
+    #biome-pill { font-size: 9px; padding: 3px 9px; letter-spacing: 0.14em; }
+    .custom-pill > span { display: none; }
+  }
+  .btn-mats {
+    border: 1px solid rgba(255, 208, 92, 0.42); background: rgba(16, 20, 30, 0.72);
+    color: #ffd87a; font-size: 10px; font-weight: 800; letter-spacing: 0.10em;
+    padding: 6px 12px; border-radius: 999px; cursor: pointer; backdrop-filter: blur(10px);
+    transition: all 0.15s ease;
+  }
+  .btn-mats:hover { background: rgba(255, 208, 92, 0.2); border-color: #ffd87a; color: #fff; }
+  #mat-panel {
+    position: fixed; top: 64px; right: 16px; width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 96px);
+    overflow-y: auto; z-index: 40; display: none;
+    background: rgba(10, 14, 24, 0.92); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 14px; padding: 14px 16px; color: #eef2f8; backdrop-filter: blur(16px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.62); font-size: 11px;
+  }
+  #mat-panel.open { display: block; }
+  .mp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .mp-title { font-size: 12px; font-weight: 900; letter-spacing: 0.12em; color: #ffd87a; }
+  .mp-close { border: none; background: rgba(255,255,255,0.12); color: #fff; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-weight: 900; }
+  .mp-close:hover { background: rgba(255,46,99,0.75); }
+  .mp-caps { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .mp-cap { padding: 3px 7px; border-radius: 6px; background: rgba(255,255,255,0.08); font-size: 9px; font-weight: 700; letter-spacing: 0.05em; color: rgba(255,255,255,0.82); }
+  .mp-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .mp-btn {
+    border: 1px solid rgba(255,255,255,0.24); background: rgba(255,255,255,0.1); color: #fff;
+    border-radius: 7px; padding: 6px 10px; font-size: 10px; font-weight: 800; letter-spacing: 0.06em; cursor: pointer;
+  }
+  .mp-btn:hover { background: rgba(255,255,255,0.22); }
+  .mp-btn.primary { border-color: rgba(255,216,122,0.6); color: #ffd87a; background: rgba(255,208,92,0.14); }
+  .mp-wet { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,0.05); margin-bottom: 10px; }
+  .mp-wet label { font-size: 10px; font-weight: 800; letter-spacing: 0.06em; white-space: nowrap; }
+  .mp-wet input[type=range] { flex: 1; accent-color: #2ddeff; }
+  .mp-list { display: flex; flex-direction: column; gap: 7px; }
+  .mat-row { padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.09); }
+  .mat-row-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .mat-name { font-weight: 800; font-size: 11px; letter-spacing: 0.04em; }
+  .mat-slug { font-size: 9px; color: #9be8ff; text-decoration: none; font-weight: 700; }
+  .mat-slug:hover { text-decoration: underline; }
+  .mat-maps { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .mat-badge { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.04em; }
+  .mat-badge.ok { background: rgba(34, 214, 136, 0.22); color: #67f3b5; border: 1px solid rgba(34, 214, 136, 0.45); }
+  .mat-badge.warn { background: rgba(255, 196, 54, 0.2); color: #ffd970; border: 1px solid rgba(255, 196, 54, 0.45); }
+  .mat-badge.fb { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.62); border: 1px solid rgba(255,255,255,0.14); }
+  .mat-meta { font-size: 9px; color: rgba(255,255,255,0.60); margin-top: 4px; line-height: 1.4; }
+  .mp-note { font-size: 9px; color: rgba(255,255,255,0.58); margin-top: 8px; line-height: 1.45; }
+  #gl-fallback {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: #0a0c12; color: #fff; padding: 30px; text-align: center; z-index: 99;
+  }
+
+  /* Short landscape phones: keep the whole menu and HUD on screen */
+  @media (max-height: 500px) and (orientation: landscape) {
+    #start-screen { padding: 8px 14px; overflow-y: auto; gap: 6px; }
+    .brand-row { flex-direction: row; gap: 10px; }
+    .brand-title { font-size: 26px; }
+    .brand-eyebrow, .brand-sub { display: none; }
+    .env-pills { justify-content: flex-end; gap: 4px; }
+    .chip { font-size: 9px; padding: 4px 7px; }
+    .showroom-bottom { gap: 6px; }
+    .garage-bar { gap: 6px; }
+    .car-cards { padding-top: 4px; }
+    .car-card { min-width: 132px; padding: 5px 10px; }
+    .car-card .c-name { font-size: 12px; }
+    .btn-drive { padding: 9px 30px; font-size: 14px; }
+    .start-meta { display: none; }
+    #hud-map-wrap { top: 150px; }
+    #minimap { width: 80px; height: 80px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="fx-speedlines"></canvas>
+<canvas id="fx-rain-glass"></canvas>
+<div id="fx-vignette"></div>
+<div id="fx-rewind"><div class="rw-tag">◄◄ REWIND</div></div>
+  <div id="gl-fallback"><div><h2>WebGL Unavailable</h2><p style="margin-top:8px;opacity:0.75">Please enable hardware acceleration or use a modern browser to run Horizon VI.</p></div></div>
+
+  <!-- Poly Haven PBR Material Manager & Validator -->
+  <div id="mat-panel" role="dialog" aria-label="PBR Material Manager">
+    <div class="mp-head">
+      <div class="mp-title">◆ POLY HAVEN PBR MATERIALS</div>
+      <button class="mp-close" id="mp-close" title="Close">×</button>
+    </div>
+    <div class="mp-caps" id="mp-caps"></div>
+    <div class="mp-actions">
+      <button class="mp-btn primary" id="mp-import-dir">IMPORT TEXTURES FOLDER</button>
+      <button class="mp-btn" id="mp-scan-http">SCAN ./assets/textures</button>
+      <button class="mp-btn" id="mp-reload-cfg">RELOAD CONFIG</button>
+    </div>
+    <div class="mp-wet">
+      <label for="mp-wet-slider">WETNESS</label>
+      <input type="range" id="mp-wet-slider" min="-1" max="100" value="-1" step="1" />
+      <span id="mp-wet-val" style="min-width:44px;text-align:right;font-weight:800;color:#2ddeff;">AUTO</span>
+    </div>
+    <div class="mp-list" id="mp-list"></div>
+    <div class="mp-note" id="mp-note">Real CC0 Poly Haven assets loaded over HTTP: <b>6 PBR texture sets (2K)</b>, <b>3 HDRI skies</b> (Day / Golden / Dawn), and <b>13 3D models</b> (HI/LO .pmesh chunks). Drop <b>4K/8K</b> maps into <b>assets/textures/&lt;slot&gt;/</b> (use OpenGL <b>nor_gl</b> normals) and run <b>python3 assets/scan_textures.py</b> to upgrade automatically.</div>
+  </div>
+
+<!-- Start / Garage Showroom -->
+<section id="start-screen">
+  <div class="brand-row">
+    <div class="brand-mark">
+      <div class="brand-eyebrow">JAPAN FESTIVAL • OPEN TOUGE CIRCUIT</div>
+      <h1 class="brand-title">HORIZON <span>VI</span></h1>
+      <div class="brand-sub">APEX JAPAN EDITION</div>
+    </div>
+    <div class="env-pills">
+      <div class="chip-group" id="tod-group">
+        <button class="chip" data-tod="golden">GOLDEN</button>
+        <button class="chip active" data-tod="day">MIDDAY</button>
+        <button class="chip" data-tod="night">MIDNIGHT</button>
+        <button class="chip" data-tod="dawn">DAWN</button>
+      </div>
+      <div class="chip-group" id="weather-group">
+        <button class="chip active" data-weather="clear">CLEAR</button>
+        <button class="chip" data-weather="rain">RAIN</button>
+        <button class="chip" data-weather="sakura">SAKURA</button>
+      </div>
+      <div class="chip-group" id="mode-group">
+        <button class="chip active" data-mode="roam">FREE ROAM</button>
+        <button class="chip" data-mode="race">RACE 3 LAPS</button>
+      </div>
+      <div class="chip-group" id="gfx-group">
+        <button class="chip" data-gfx="low">LOW</button>
+        <button class="chip" data-gfx="medium">MED</button>
+        <button class="chip" data-gfx="high">HIGH</button>
+        <button class="chip active" data-gfx="ultra">ULTRA</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="showroom-bottom">
+    <div class="custom-strip">
+      <div class="custom-pill" id="wheel-group">
+        <span>WHEELS</span>
+        <button class="active" data-wheel="0">Y-SPOKE</button>
+        <button data-wheel="1">5-SPOKE</button>
+        <button data-wheel="2">TURBO</button>
+        <button data-wheel="3">DRIFT</button>
+      </div>
+      <div class="custom-pill" id="spoiler-group">
+        <span>WING</span>
+        <button class="active" data-spoiler="0">SWAN-NECK</button>
+        <button data-spoiler="1">STREET GT</button>
+        <button data-spoiler="2">LIP</button>
+        <button data-spoiler="3">NONE</button>
+      </div>
+      <div class="custom-pill" id="livery-group">
+        <span>LIVERY</span>
+        <button class="active" data-livery="1">CUP</button>
+        <button data-livery="0">CLEAN</button>
+      </div>
+      <button class="btn-glb" id="btn-load-glb" title="Load a local .glb 3D vehicle model">＋ LOAD .GLB</button>
+      <button class="btn-mats" id="btn-mats-garage" title="Open Poly Haven PBR Material Manager & Validator">◆ MATS</button>
+      <input type="file" id="glb-file" accept=".glb,.gltf" style="display:none" />
+      <input type="file" id="mat-dir-input" webkitdirectory multiple accept="image/*" style="display:none" />
+      <span class="glb-status" id="glb-status"></span>
+    </div>
+    <div class="garage-bar">
+      <div class="car-cards" id="car-cards"></div>
+      <div class="launch-controls">
+        <div class="paint-swatches" id="paint-swatches"></div>
+        <button class="btn-drive" id="btn-drive"><span>DRIVE</span></button>
+      </div>
+    </div>
+    <div class="start-meta">
+      <div class="key-hint">
+        <b>W A S D</b> / <b>Arrows</b> Drive &nbsp;•&nbsp;
+        <b>Space</b> Drift &nbsp;•&nbsp;
+        <b>Shift</b> Nitro &nbsp;•&nbsp;
+        <b>R</b> Rewind &nbsp;•&nbsp;
+        <b>C</b> Camera &nbsp;•&nbsp;
+        <b>L</b> Lights
+      </div>
+      <div id="best-record" style="font-weight:700;color:#fff;font-variant-numeric:tabular-nums;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Active In-Game HUD -->
+<div id="hud">
+  <div id="hud-race">
+    <div class="skew-panel pos-card" id="pos-panel">
+      <div class="unskew" style="display:flex;align-items:baseline;gap:12px;">
+        <div class="pos-num" id="pos-num">1<small>ST</small></div>
+        <div class="pos-of" id="pos-of">/ 4</div>
+        <div class="lap-block" id="lap-block">
+          <span class="lap-label">LAP</span>
+          <span class="lap-val" id="lap-val">1/3</span>
+        </div>
+      </div>
+    </div>
+    <div class="skew-panel time-row">
+      <div class="unskew" style="display:flex;gap:14px;">
+        <span><b>TIME</b><span id="time-val">00:00.00</span></span>
+        <span><b>BEST</b><span id="best-val">--:--.--</span></span>
+      </div>
+    </div>
+    <div id="hud-pills-row">
+      <div class="skew-panel" id="biome-pill"><span class="unskew" style="display:inline-block;" id="biome-name">FESTIVAL STRAIGHT</span></div>
+      <div class="skew-panel" id="surface-pill"><span class="unskew" style="display:inline-block;" id="surface-name">ASPHALT</span></div>
+    </div>
+    <div id="warp-bar">
+      <button class="warp-btn" data-warp="festival">FESTIVAL</button>
+      <button class="warp-btn" data-warp="flyover">FLYOVER</button>
+      <button class="warp-btn" data-warp="lake">LAKE</button>
+      <button class="warp-btn" data-warp="bridge">BRIDGE</button>
+      <button class="warp-btn" data-warp="tunnel">TUNNEL</button>
+      <button class="warp-btn" data-warp="gravel">GRAVEL</button>
+    </div>
+  </div>
+
+  <div id="hud-center">
+    <div id="skill-box">
+      <div class="skill-inner">
+        <span id="skill-label">DRIFT</span>
+        <span id="skill-pts">0</span>
+        <span id="skill-mult">×1</span>
+      </div>
+      <div id="skill-timer"></div>
+    </div>
+    <div id="banner-toast"></div>
+  </div>
+
+  <div id="hud-actions">
+    <button class="hud-btn" id="btn-tod" title="Cycle Time"><span>☀</span></button>
+    <button class="hud-btn" id="btn-weather" title="Cycle Weather"><span>☁</span></button>
+    <button class="hud-btn" id="btn-mats-hud" title="PBR Material Manager & Validator"><span>MATS</span></button>
+    <button class="hud-btn" id="btn-gfx" title="Graphics Quality (Low/Med/High/Ultra)"><span>ULTRA</span></button>
+    <button class="hud-btn" id="btn-cam" title="Change Camera (C)"><span>CAM</span></button>
+    <button class="hud-btn" id="btn-mute" title="Toggle Audio"><span>SFX</span></button>
+    <button class="hud-btn" id="btn-garage" title="Garage / Menu (Esc)"><span>GARAGE</span></button>
+  </div>
+
+  <div id="countdown"><div id="countdown-text">3</div></div>
+  <div id="wrong-way">↺ WRONG WAY</div>
+
+  <div id="hud-map-wrap">
+    <canvas id="minimap" width="292" height="292"></canvas>
+    <div class="score-mini" id="total-score">0 PTS</div>
+  </div>
+
+  <div id="hud-tacho">
+    <svg id="tacho-svg" viewBox="0 0 210 166">
+      <defs>
+        <linearGradient id="rpmGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#00e0ff" />
+          <stop offset="55%" stop-color="#ffd15c" />
+          <stop offset="86%" stop-color="#ff4d4d" />
+          <stop offset="100%" stop-color="#ff1a5c" />
+        </linearGradient>
+      </defs>
+      <!-- Track Arc -->
+      <path d="M 32 136 A 78 78 0 1 1 178 136" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="11" stroke-linecap="round"/>
+      <!-- Redline Marker -->
+      <path d="M 164 46 A 78 78 0 0 1 178 136" fill="none" stroke="rgba(255,46,99,0.52)" stroke-width="11" stroke-linecap="round"/>
+      <!-- Active RPM Arc -->
+      <path id="rpm-arc" d="M 32 136 A 78 78 0 1 1 178 136" fill="none" stroke="url(#rpmGrad)" stroke-width="11" stroke-linecap="round" stroke-dasharray="365" stroke-dashoffset="365"/>
+      <!-- Tick labels -->
+      <text x="36" y="152" fill="rgba(255,255,255,0.55)" font-size="10" font-weight="700">0</text>
+      <text x="18" y="84" fill="rgba(255,255,255,0.55)" font-size="10" font-weight="700">3</text>
+      <text x="72" y="24" fill="rgba(255,255,255,0.55)" font-size="10" font-weight="700">6</text>
+      <text x="148" y="32" fill="#ff4d79" font-size="10" font-weight="800">9</text>
+    </svg>
+    <div id="gear-badge">1</div>
+    <div class="tacho-readout">
+      <div id="speed-val">0</div>
+      <div id="speed-unit">KM/H</div>
+    </div>
+    <div id="nitro-wrap"><div id="nitro-fill"></div></div>
+    <div id="nitro-label">NITRO</div>
+  </div>
+</div>
+
+<!-- Touch Controls -->
+<div id="touch-controls">
+  <div class="touch-group">
+    <button class="t-btn" id="t-left">◀</button>
+    <button class="t-btn" id="t-right">▶</button>
+    <button class="t-btn" id="t-drift" style="font-size:10px;">DRIFT</button>
+  </div>
+  <div class="touch-group" style="align-items:flex-end;">
+    <button class="t-btn nos" id="t-nos">NOS</button>
+    <button class="t-btn brk" id="t-brk">BRK</button>
+    <button class="t-btn gas" id="t-gas">GAS</button>
+  </div>
+</div>
+
+<!-- Finish Modal -->
+<div id="finish-modal">
+  <div class="finish-card">
+    <div class="inner">
+      <div class="fin-eye">HORIZON FESTIVAL FINISH</div>
+      <div class="fin-pos" id="fin-pos">1ST</div>
+      <div class="fin-stats">
+        <div class="fin-stat"><label>RACE TIME</label><strong id="fin-time">00:00.00</strong></div>
+        <div class="fin-stat"><label>BEST LAP</label><strong id="fin-best">00:00.00</strong></div>
+        <div class="fin-stat"><label>SKILL SCORE</label><strong id="fin-score">0</strong></div>
+        <div class="fin-stat"><label>TOP SPEED</label><strong id="fin-top">0 KM/H</strong></div>
+      </div>
+      <div class="fin-btns">
+        <button class="btn-drive" id="btn-race-again"><span>RACE AGAIN</span></button>
+        <button class="hud-btn" id="btn-fin-garage" style="padding:12px 22px;font-size:13px;"><span>GARAGE</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Car models from Strada (https://github.com/Leonxlnx/Strada), used under the MIT License:
+
+MIT License
+
+Copyright (c) 2026 Leonxlnx and Strada contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<script src="assets.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
