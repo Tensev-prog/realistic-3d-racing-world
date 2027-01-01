@@ -1633,6 +1633,7 @@ const phModelProg = createProgram(`
   uniform float uIsFoliage;
   uniform float uHasDiff;
   uniform float uHasNrm;
+  uniform float uAlphaCut;
   uniform float uHasHead;
   uniform vec3 uHeadPos;
   uniform vec3 uHeadDir;
@@ -1643,7 +1644,10 @@ const phModelProg = createProgram(`
     vec3 N = normalize(vNorm);
     vec3 V = normalize(uCamPos - vWorld);
     float dist = length(uCamPos - vWorld);
-    vec3 base = uHasDiff > 0.5 ? pow(max(texture2D(uDiff, vUV).rgb, vec3(0.0)), vec3(2.2)) : vec3(0.32, 0.34, 0.32);
+    vec4 dTex = texture2D(uDiff, vUV);
+    if (uAlphaCut > 0.5 && dTex.a < 0.4) discard;
+    if (dot(N, V) < 0.0) N = -N;
+    vec3 base = uHasDiff > 0.5 ? pow(max(dTex.rgb, vec3(0.0)), vec3(2.2)) : vec3(0.32, 0.34, 0.32);
     base *= vTint;
     if (uHasNrm > 0.5 && dist < 180.0) {
       vec3 tn = texture2D(uNrm, vUV).xyz * 2.0 - 1.0;
@@ -1686,18 +1690,27 @@ const phModelProg = createProgram(`
 
 const phShadowInstProg = createProgram(`
   attribute vec3 aPos;
+  attribute vec2 aUV;
   attribute vec4 aInstPos;
   attribute vec4 aInstRot;
   uniform mat4 uVP;
+  varying vec2 vUV;
   void main() {
     float c = cos(aInstRot.x), s = sin(aInstRot.x);
     vec3 p = aPos * aInstPos.w;
     vec3 wp = aInstPos.xyz + vec3(p.x * c - p.z * s, p.y, p.x * s + p.z * c);
+    vUV = aUV;
     gl_Position = uVP * vec4(wp, 1.0);
   }
 `, `
   precision mediump float;
-  void main() { gl_FragColor = vec4(1.0); }
+  varying vec2 vUV;
+  uniform sampler2D uDiff;
+  uniform float uAlphaCut;
+  void main() {
+    if (uAlphaCut > 0.5 && texture2D(uDiff, vUV).a < 0.4) discard;
+    gl_FragColor = vec4(1.0);
+  }
 `);
 
 // 3) Car Full Cook-Torrance GGX Clearcoat PBR Shader (with GT3 Livery, Drilled Rotors, Center-Locks & Interior)
@@ -3437,6 +3450,14 @@ function buildWorldMeshes() {
       }
     }
 
+    // D) Real Poly Haven trees and houses stand in for every code-built one
+    for (let k = 0; k < propInstances.pine.length; k++) {
+      const it = propInstances.pine[k];
+      addPH(k % 3 === 0 ? 'ph_tree_pine' : 'ph_tree_fir', it.x, it.y, it.z, it.s * (0.8 + (k % 5) * 0.09), it.yaw, it.tint);
+    }
+    for (const it of propInstances.sakura) addPH('ph_tree_sakura', it.x, it.y, it.z, it.s, it.yaw, [1, 1, 1]);
+    for (const it of propInstances.house) addPH('ph_house', it.x, it.y, it.z, it.s, it.yaw, it.tint);
+
     let phTotal = 0;
     for (const ch of OPEN_WORLD.chunks.values()) {
       for (const slug in ch.models) phTotal += ch.models[slug].length / 8;
@@ -4155,8 +4176,7 @@ const CAR_MESHES = CARS.map(c => {
 /* ---- Strada car models (MIT) replace the code-built cars once decoded ---- */
 const STRADA_SLOT = { gt3: 0, gtr: 2, solaris: 1, rx9: 2, voltx: 1 };
 async function readStrada(name) {
-  const b64 = document.getElementById('car-' + name).textContent.trim();
-  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const bytes = new Uint8Array(await (await fetch(window.GAME_ASSETS.cars[name])).arrayBuffer());
   const buf = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const [offset, radius, frontRadius, rear, front] = new Float32Array(buf, 4, 6);
   let p = 28;
@@ -5826,8 +5846,8 @@ function photoTexture(uri, mip) {
   gl.activeTexture(gl.TEXTURE0);
   return t;
 }
-const PHOTO_SKY = photoTexture(document.getElementById('photo-sky').textContent.trim(), false);
-const PHOTO_ASPHALT = photoTexture(document.getElementById('photo-asphalt').textContent.trim(), true);
+const PHOTO_SKY = photoTexture('img/photo-sky.jpg', false);
+const PHOTO_ASPHALT = photoTexture('img/photo-asphalt.jpg', true);
 
 /* =====================================================================
    13a. REAL POLY HAVEN HDRI SKIES + STREAMED .PMESH 3D MODEL CHUNKS
@@ -5851,8 +5871,11 @@ const PH_MODEL_META = {
   utility_box_01:           { rough: 0.44, metal: 0.38, foliage: 0.0, shadow: true },
   Barrel_01:                { rough: 0.42, metal: 0.55, foliage: 0.0, shadow: true }
 };
+let PH_LOD_SCALE = 1.0; // shrinks the close-up detail range on weaker devices
 const PH_MODELS = {
   manifest: null,
+  parts: {},        // group slug -> [asset keys] for models made of several materials
+  partsWanted: {},  // group slug -> number of parts listed in the manifest
   assets: {},       // slug -> { hi, lo, diffTex, nrmTex, hasDiff, hasNrm, meta, ready, posBuf, rotBuf, posArr, rotArr }
   hdrisLoaded: 0,
   totalTrisLoaded: 0,
@@ -5926,6 +5949,7 @@ async function loadPolyHavenOpenWorldAssets() {
     PH_MODELS.manifest = manifest;
     const slugs = Object.keys(models);
     OPEN_WORLD.streamStats.modelsTotal = slugs.length;
+    for (const k of slugs) { const g = models[k].of || k; PH_MODELS.partsWanted[g] = (PH_MODELS.partsWanted[g] || 0) + 1; }
 
     // Stream models in gentle batches of 3 to avoid saturating HTTP/1.1 connection pools
     for (let bi = 0; bi < slugs.length; bi += 3) {
@@ -5933,9 +5957,17 @@ async function loadPolyHavenOpenWorldAssets() {
       await Promise.all(batch.map(async (slug) => {
         const cfg = models[slug];
         try {
+          const grab = async (url) => {
+            const r = await fetch(url);
+            if (!r.ok) return null;
+            let buf = await r.arrayBuffer();
+            const b = new Uint8Array(buf, 0, Math.min(2, buf.byteLength));
+            if (b[0] === 0x1f && b[1] === 0x8b) buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+            return buf;
+          };
           const [hiBuf, loBuf, diff, nrm] = await Promise.all([
-            fetch(cfg.hi).then(r => r.ok ? r.arrayBuffer() : null),
-            fetch(cfg.lo).then(r => r.ok ? r.arrayBuffer() : null),
+            grab(cfg.hi),
+            grab(cfg.lo),
             cfg.diffuse ? loadExternalTexture(cfg.diffuse, true) : null,
             cfg.normal ? loadExternalTexture(cfg.normal, true) : null
           ]);
@@ -5949,7 +5981,7 @@ async function loadPolyHavenOpenWorldAssets() {
             nrmTex: nrm ? nrm.tex : TEX_WHITE,
             hasDiff: !!diff,
             hasNrm: !!nrm,
-            meta: PH_MODEL_META[slug] || { rough: 0.8, metal: 0.0, foliage: 0.0, shadow: true },
+            meta: Object.assign({ rough: 0.8, metal: 0.0, foliage: 0.0, shadow: true }, PH_MODEL_META[slug] || {}, cfg.meta || {}),
             ready: true,
             posBuf: gl.createBuffer(),
             rotBuf: gl.createBuffer(),
@@ -5957,6 +5989,8 @@ async function loadPolyHavenOpenWorldAssets() {
             rotArr: new Float32Array(maxInst * 4),
             maxInst
           };
+          const grp = cfg.of || slug;
+          (PH_MODELS.parts[grp] = PH_MODELS.parts[grp] || []).push(slug);
           OPEN_WORLD.streamStats.modelsLoaded++;
           PH_MODELS.totalTrisLoaded += (cfg.hiTris || 0);
         } catch {}
@@ -5966,6 +6000,13 @@ async function loadPolyHavenOpenWorldAssets() {
   } catch {}
 }
 
+// true once every part of a multi-material Poly Haven model has streamed in
+function phGroupReady(group) {
+  const want = PH_MODELS.partsWanted[group];
+  return !!want && !!PH_MODELS.parts[group] && PH_MODELS.parts[group].length === want;
+}
+// code-built props that a Poly Haven model replaces once it has loaded
+const PH_REPLACES = { pine: ['ph_tree_fir', 'ph_tree_pine'], sakura: ['ph_tree_sakura'], house: ['ph_house'] };
 function drawPolyHavenChunks(planes, camPos, maxDist, prog, isShadow) {
   if (!instExt || OPEN_WORLD.streamStats.modelsLoaded === 0) return;
   const activeRad = maxDist + OW_CHUNK_SIZE * 0.72;
@@ -5981,19 +6022,26 @@ function drawPolyHavenChunks(planes, camPos, maxDist, prog, isShadow) {
     if (d2 > activeRad2) continue;
     if (!sphereInFrustum(planes, ch.cx, 18, ch.cz, OW_CHUNK_SIZE * 0.78)) continue;
     activeChunks++;
-    const useLo = isShadow || d2 > lodSwitch2;
-    for (const slug in ch.models) {
-      const a = PH_MODELS.assets[slug];
-      if (!a || !a.ready) continue;
-      if (isShadow && !a.meta.shadow) continue;
-      if (!batched[slug]) batched[slug] = { hi: [], lo: [] };
-      const dst = useLo ? batched[slug].lo : batched[slug].hi;
-      const src = ch.models[slug];
-      for (let i = 0; i < src.length; i += 8) {
-        const px = src[i], py = src[i+1], pz = src[i+2];
-        const pd2 = (px - camPos[0]) * (px - camPos[0]) + (pz - camPos[2]) * (pz - camPos[2]);
-        if (pd2 > maxDist * maxDist) continue;
-        dst.push(px, py, pz, src[i+3], src[i+4], src[i+5], src[i+6], src[i+7]);
+    for (const group in ch.models) {
+      const keys = PH_MODELS.parts[group];
+      if (!keys) continue;
+      if (keys.length > 1 && !phGroupReady(group)) continue;
+      const src = ch.models[group];
+      for (const slug of keys) {
+        const a = PH_MODELS.assets[slug];
+        if (!a || !a.ready) continue;
+        if (isShadow && !a.meta.shadow) continue;
+        if (!batched[slug]) batched[slug] = { hi: [], lo: [] };
+        const bt = batched[slug];
+        const lod2 = isShadow ? 0 : (a.meta.lodDist ? a.meta.lodDist * a.meta.lodDist * PH_LOD_SCALE * PH_LOD_SCALE : lodSwitch2);
+        const far = a.meta.maxDist ? Math.min(maxDist, a.meta.maxDist) : maxDist;
+        const far2 = far * far;
+        for (let i = 0; i < src.length; i += 8) {
+          const px = src[i], py = src[i+1], pz = src[i+2];
+          const pd2 = (px - camPos[0]) * (px - camPos[0]) + (pz - camPos[2]) * (pz - camPos[2]);
+          if (pd2 > far2) continue;
+          (pd2 > lod2 ? bt.lo : bt.hi).push(px, py, pz, src[i+3], src[i+4], src[i+5], src[i+6], src[i+7]);
+        }
       }
     }
   }
@@ -6004,12 +6052,19 @@ function drawPolyHavenChunks(planes, camPos, maxDist, prog, isShadow) {
 
   const aPos = gl.getAttribLocation(prog, 'aPos');
   const aNorm = isShadow ? -1 : gl.getAttribLocation(prog, 'aNorm');
-  const aUV = isShadow ? -1 : gl.getAttribLocation(prog, 'aUV');
+  const aUV = gl.getAttribLocation(prog, 'aUV');
   const aInstPos = gl.getAttribLocation(prog, 'aInstPos');
+  const uAlphaCutLoc = gl.getUniformLocation(prog, 'uAlphaCut');
+  const uShadowDiff = isShadow ? gl.getUniformLocation(prog, 'uDiff') : null;
   const aInstRot = gl.getAttribLocation(prog, 'aInstRot');
 
   for (const slug in batched) {
     const a = PH_MODELS.assets[slug];
+    if (uAlphaCutLoc) gl.uniform1f(uAlphaCutLoc, a.meta.alpha ? 1.0 : 0.0);
+    if (isShadow) {
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.diffTex);
+      if (uShadowDiff) gl.uniform1i(uShadowDiff, 0);
+    }
     if (!isShadow) {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.diffTex);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, a.nrmTex);
@@ -6025,7 +6080,7 @@ function drawPolyHavenChunks(planes, camPos, maxDist, prog, isShadow) {
 
     for (const [arr, mesh] of [[batched[slug].hi, a.hi], [batched[slug].lo, a.lo]]) {
       const count = Math.floor(arr.length / 8);
-      if (count === 0) continue;
+      if (count === 0 || mesh.count === 0) continue;
       if (count > a.maxInst) {
         a.maxInst = count + 64;
         a.posArr = new Float32Array(a.maxInst * 4);
@@ -6690,6 +6745,7 @@ function drawProps(planes, camPos, maxDist, prog, isShadow) {
     if (isShadow && (key === 'shrub' || key === 'chevron' || key === 'grass')) continue;
     const entry = PROP_MESHES[key];
     if (!entry) continue;
+    if (PH_REPLACES[key] && PH_REPLACES[key].every(phGroupReady)) continue;
     const lodD2 = entry.lodDist * entry.lodDist;
     if (!isShadow) {
       const pMat = key === 'rock' ? 'rock' : (key === 'sakura' || key === 'pine' || key === 'house') ? 'wood' : (key === 'grass' || key === 'shrub') ? 'grass' : 'concrete';

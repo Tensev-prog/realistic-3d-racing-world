@@ -1,0 +1,10 @@
+{
+ "hdris": {
+  "golden": {
+   "skyTex": "/__l5e/assets-v1/9ee97592-ffd8-4751-87ae-ec6099122753/golden_sky.jpg"
+  },
+  "dawn": {
+   "skyTex": "/__l5e/assets-v1/dea4e655-b441-4ed8-a2e9-b4e06005193a/dawn_sky.jpg"
+  }
+ }
+}

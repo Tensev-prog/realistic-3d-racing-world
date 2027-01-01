@@ -1,23 +1,37 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+// The game is a self-contained WebGL engine served from public/game; this
+// route only frames it full-screen. No og:image here: hosting injects one.
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "HORIZON VI — Apex Japan" },
+      {
+        name: "description",
+        content:
+          "Open-world racing through Japan with real scanned trees, rocks, buildings and skies.",
+      },
+      { property: "og:title", content: "HORIZON VI — Apex Japan" },
+      {
+        property: "og:description",
+        content:
+          "Open-world racing through Japan with real scanned trees, rocks, buildings and skies.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <iframe
+      src="/game/index.html"
+      title="HORIZON VI — Apex Japan"
+      allow="fullscreen; gamepad; autoplay"
+      onLoad={(e) => e.currentTarget.contentWindow?.focus()}
+      style={{ position: "fixed", inset: 0, width: "100%", height: "100%", border: 0 }}
+    />
   );
 }

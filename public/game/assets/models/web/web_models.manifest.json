@@ -1,0 +1,642 @@
+{
+ "source": "polyhaven.com (CC0)",
+ "models": {
+  "rock_07": {
+   "gz": true,
+   "hiTris": 5000,
+   "loTris": 500,
+   "meta": {
+    "rough": 0.86,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": true,
+    "alpha": false
+   },
+   "hi": "/__l5e/assets-v1/b4c4eaa3-95f6-445e-a29f-b8d3ac6d931d/rock_07_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/8dcd28e3-69e3-4876-b70a-6f23e88b607e/rock_07_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/8c3d0757-ce15-4759-a318-1ba3e06e3bc7/rock_07_d.webp",
+   "normal": "/__l5e/assets-v1/4e66f88e-5b38-4521-903a-e848a3e9416d/rock_07_n.webp"
+  },
+  "rock_moss_set_01": {
+   "gz": true,
+   "hiTris": 4998,
+   "loTris": 500,
+   "meta": {
+    "rough": 0.84,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": true,
+    "alpha": false
+   },
+   "hi": "/__l5e/assets-v1/f3a3808f-d6a9-446d-b74b-ce43d3dcb83f/rock_moss_set_01_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/a3f51be0-6416-47ff-bdec-44e25ee5cdb6/rock_moss_set_01_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/e9d43c18-dc35-4c09-aad8-7c7f1fc3b25a/rock_moss_set_01_d.webp",
+   "normal": "/__l5e/assets-v1/e044ecd9-f728-492d-af83-f915640aad5c/rock_moss_set_01_n.webp"
+  },
+  "boulder_01": {
+   "gz": true,
+   "hiTris": 6726,
+   "loTris": 488,
+   "meta": {
+    "rough": 0.85,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": true,
+    "alpha": false
+   },
+   "hi": "/__l5e/assets-v1/6572e326-df5e-42c3-87c0-956b827c0907/boulder_01_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/45ef2f44-55aa-4fac-9866-17e2d2123e4a/boulder_01_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/a0933771-0359-45ea-a77a-ad8f2c42761d/boulder_01_d.webp",
+   "normal": "/__l5e/assets-v1/c8138591-4db4-43a6-85c3-49331fea4483/boulder_01_n.webp"
+  },
+  "shrub_02": {
+   "gz": true,
+   "hiTris": 7590,
+   "loTris": 1388,
+   "meta": {
+    "rough": 0.78,
+    "metal": 0,
+    "foliage": 1,
+    "shadow": true,
+    "lodDist": 70,
+    "alpha": true
+   },
+   "hi": "/__l5e/assets-v1/945083e8-a1d5-44af-81ac-9feea0beccb2/shrub_02_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/84fae229-b026-4e2d-b4c5-e4db98e33fac/shrub_02_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/6157b3a4-9ce5-483c-b3bf-d405c92aaee7/shrub_02_d.webp",
+   "normal": "/__l5e/assets-v1/af19e49f-70d7-482f-af3e-7df2cc525577/shrub_02_n.webp"
+  },
+  "shrub_03": {
+   "gz": true,
+   "hiTris": 6000,
+   "loTris": 886,
+   "meta": {
+    "rough": 0.8,
+    "metal": 0,
+    "foliage": 1,
+    "shadow": false,
+    "lodDist": 45,
+    "maxDist": 260,
+    "alpha": true
+   },
+   "hi": "/__l5e/assets-v1/92bdd3a8-c6ca-4fc9-adf4-3953854caeaf/shrub_03_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/71a728a5-2601-4923-bcc8-46400bc657f7/shrub_03_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/3b964c19-e316-4e85-87f5-1a3f8e7ada33/shrub_03_d.webp",
+   "normal": "/__l5e/assets-v1/b079e369-ec33-45e6-93c4-5b32e8a5c269/shrub_03_n.webp"
+  },
+  "fern_02": {
+   "gz": true,
+   "hiTris": 4632,
+   "loTris": 799,
+   "meta": {
+    "rough": 0.74,
+    "metal": 0,
+    "foliage": 1,
+    "shadow": false,
+    "lodDist": 45,
+    "maxDist": 260,
+    "alpha": true
+   },
+   "hi": "/__l5e/assets-v1/feed21a4-7a5f-40bb-9de1-c59fe43c41e8/fern_02_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/8eca15a1-ce02-4842-8c02-15dcd3f4be9c/fern_02_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/f0b49d0a-766c-4231-ae25-caf87319d371/fern_02_d.webp",
+   "normal": "/__l5e/assets-v1/8b8982e9-736c-4357-b886-a433e5fb8bed/fern_02_n.webp"
+  },
+  "grass_medium_02": {
+   "gz": true,
+   "hiTris": 8792,
+   "loTris": 1300,
+   "meta": {
+    "rough": 0.82,
+    "metal": 0,
+    "foliage": 1,
+    "shadow": false,
+    "lodDist": 40,
+    "maxDist": 220,
+    "alpha": true
+   },
+   "hi": "/__l5e/assets-v1/96ea1800-bcf1-4230-878b-0eafb58b7b0a/grass_medium_02_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/6cb9a8c1-72f0-4528-b1cd-c6e7d385ddbf/grass_medium_02_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/967bcefb-db4d-487a-93bf-2dbda7ddc859/grass_medium_02_d.webp",
+   "normal": "/__l5e/assets-v1/40c4341f-bab0-46a5-992d-145048d14d52/grass_medium_02_n.webp"
+  },
+  "tree_stump_01": {
+   "gz": true,
+   "hiTris": 5997,
+   "loTris": 599,
+   "meta": {
+    "rough": 0.88,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": true,
+    "alpha": false
+   },
+   "hi": "/__l5e/assets-v1/552dea65-ff24-424e-838c-5164d1cf40e4/tree_stump_01_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/90434d80-30fd-437e-b86f-40780830fefc/tree_stump_01_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/9ecd061a-9b4d-4d14-830c-11125389da64/tree_stump_01_d.webp",
+   "normal": "/__l5e/assets-v1/6ae4d0c6-1b14-4608-93ea-132263db8ec8/tree_stump_01_n.webp"
+  },
+  "dead_tree_trunk": {
+   "gz": true,
+   "hiTris": 5998,
+   "loTris": 498,
+   "meta": {
+    "rough": 0.9,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": true,
+    "alpha": false
+   },
+   "hi": "/__l5e/assets-v1/f0463265-d8eb-4756-a444-7f2173da35d3/dead_tree_trunk_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/e4a39939-fc49-427c-ae77-76767bbed01c/dead_tree_trunk_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/03d42456-7555-4d9f-93f9-22741b096f57/dead_tree_trunk_d.webp",
+   "normal": "/__l5e/assets-v1/cd13b97c-1c72-4de6-8d11-c4fdcf6e82c6/dead_tree_trunk_n.webp"
+  },
+  "concrete_road_barrier_02": {
+   "gz": true,
+   "hiTris": 4000,
+   "loTris": 400,
+   "meta": {
+    "rough": 0.82,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": true,
+    "alpha": false
+   },
+   "hi": "/__l5e/assets-v1/3b21b1a9-31fe-4761-b03b-0300ac34f8b6/concrete_road_barrier_02_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/f02e1545-b47c-4f77-af20-7fafe9e6e78f/concrete_road_barrier_02_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/93caaa89-ad08-422a-8016-69e880846b8b/concrete_road_barrier_02_d.webp",
+   "normal": "/__l5e/assets-v1/74b29886-031d-452d-890a-99a076a7459e/concrete_road_barrier_02_n.webp"
+  },
+  "street_lamp_02": {
+   "gz": true,
+   "hiTris": 6999,
+   "loTris": 800,
+   "meta": {
+    "rough": 0.36,
+    "metal": 0.65,
+    "foliage": 0,
+    "shadow": true,
+    "alpha": false
+   },
+   "hi": "/__l5e/assets-v1/109a1215-5437-4631-a8e8-ad0b0489bd05/street_lamp_02_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/9ecbd1e5-2ef0-4656-a5cc-1406039ec9f2/street_lamp_02_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/b037b8b3-a410-4ba9-9898-057f800c4f03/street_lamp_02_d.webp",
+   "normal": "/__l5e/assets-v1/babdd033-4cbc-4665-9393-f2684cd2dc26/street_lamp_02_n.webp"
+  },
+  "utility_box_01": {
+   "gz": true,
+   "hiTris": 4404,
+   "loTris": 498,
+   "meta": {
+    "rough": 0.44,
+    "metal": 0.38,
+    "foliage": 0,
+    "shadow": true,
+    "alpha": false
+   },
+   "hi": "/__l5e/assets-v1/4a4ec83d-aff4-4521-ac96-46c44d4ea04b/utility_box_01_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/73e6dd23-4a94-4d57-add7-1483128976c5/utility_box_01_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/cc42ab66-0869-4ade-ae2f-0cb8082d3e78/utility_box_01_d.webp",
+   "normal": "/__l5e/assets-v1/1883a60e-2a6d-44f6-ad97-c9f87e165322/utility_box_01_n.webp"
+  },
+  "Barrel_01": {
+   "gz": true,
+   "hiTris": 2682,
+   "loTris": 499,
+   "meta": {
+    "rough": 0.42,
+    "metal": 0.55,
+    "foliage": 0,
+    "shadow": true,
+    "alpha": false
+   },
+   "hi": "/__l5e/assets-v1/28da4aa5-6d7f-4272-879a-d3d704af891e/Barrel_01_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/4f890c05-e1f4-4a52-8e03-99615a6076a3/Barrel_01_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/0da5b7e1-4d84-4718-ab3e-d7773354ed77/Barrel_01_d.webp",
+   "normal": "/__l5e/assets-v1/b735a8f4-d1a4-48ba-87bf-1b13e045f4f0/Barrel_01_n.webp"
+  },
+  "old_tyre": {
+   "gz": true,
+   "hiTris": 2880,
+   "loTris": 400,
+   "meta": {
+    "rough": 0.9,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": true,
+    "alpha": false
+   },
+   "hi": "/__l5e/assets-v1/20b179e2-cf17-4fe7-bc54-7dac7c77324f/old_tyre_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/7579dc52-2cbe-4591-bba9-3ebc1c177c4b/old_tyre_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/a919e3f9-51f5-43ee-8b1e-d14006050788/old_tyre_d.webp",
+   "normal": "/__l5e/assets-v1/9060cc2f-27de-4058-be64-515b445cb537/old_tyre_n.webp"
+  },
+  "ph_tree_fir#branches": {
+   "gz": true,
+   "hiTris": 546,
+   "loTris": 153,
+   "meta": {
+    "rough": 0.9,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": true,
+    "alpha": false,
+    "lodDist": 75,
+    "sway": 0
+   },
+   "of": "ph_tree_fir",
+   "hi": "/__l5e/assets-v1/fa3a574a-52eb-4ed1-bb23-5d84b0fe7974/ph_tree_fir__branches_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/f2d843d2-243a-4186-a5dc-a2fec3245d22/ph_tree_fir__branches_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/79648716-1722-4d0f-9a7c-b8dc4bac89ed/ph_tree_fir_branches_d.webp",
+   "normal": "/__l5e/assets-v1/105843c8-df5b-4217-9021-3415f16252cc/ph_tree_fir_branches_n.webp"
+  },
+  "ph_tree_fir#twigs": {
+   "gz": true,
+   "hiTris": 19843,
+   "loTris": 3933,
+   "meta": {
+    "rough": 0.8,
+    "metal": 0,
+    "foliage": 1,
+    "shadow": true,
+    "alpha": true,
+    "lodDist": 75,
+    "sway": 1
+   },
+   "of": "ph_tree_fir",
+   "hi": "/__l5e/assets-v1/c37e3730-dc24-4fe1-b29f-decaa882fc02/ph_tree_fir__twigs_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/bba45248-0600-407d-9788-3e71aedc7c9f/ph_tree_fir__twigs_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/eb2145f9-da90-493b-bd97-5db2ca5f086f/ph_tree_fir_twigs_d.webp",
+   "normal": "/__l5e/assets-v1/44bba347-592b-41d2-bf7b-081c18f54491/ph_tree_fir_twigs_n.webp"
+  },
+  "ph_tree_pine#bark": {
+   "gz": true,
+   "hiTris": 540,
+   "loTris": 145,
+   "meta": {
+    "rough": 0.9,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": true,
+    "alpha": false,
+    "lodDist": 75,
+    "sway": 0
+   },
+   "of": "ph_tree_pine",
+   "hi": "/__l5e/assets-v1/a09d19e0-de61-4a4e-8996-21046c279d06/ph_tree_pine__bark_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/2961e138-2b40-4ab4-b22e-27f61ebaa54d/ph_tree_pine__bark_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/95a29301-7dd3-4bf0-adff-fef3c204c1e4/ph_tree_pine_bark_d.webp",
+   "normal": "/__l5e/assets-v1/5ef4eab5-7a35-48ce-8950-5b1c6db4f83e/ph_tree_pine_bark_n.webp"
+  },
+  "ph_tree_pine#twig": {
+   "gz": true,
+   "hiTris": 14550,
+   "loTris": 3709,
+   "meta": {
+    "rough": 0.8,
+    "metal": 0,
+    "foliage": 1,
+    "shadow": true,
+    "alpha": true,
+    "lodDist": 75,
+    "sway": 1
+   },
+   "of": "ph_tree_pine",
+   "hi": "/__l5e/assets-v1/de3415ed-f9c3-4432-942e-1a0aaf58f373/ph_tree_pine__twig_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/7d2f1d1e-346e-4f92-8d83-69b7f1668f25/ph_tree_pine__twig_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/cac4c969-87c7-4b7c-b3bb-8c79ea24c738/ph_tree_pine_twig_d.webp",
+   "normal": "/__l5e/assets-v1/c82483df-d6fd-46b9-862b-60798b958cd5/ph_tree_pine_twig_n.webp"
+  },
+  "ph_tree_jacaranda#trunk": {
+   "gz": true,
+   "hiTris": 1666,
+   "loTris": 151,
+   "meta": {
+    "rough": 0.9,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": true,
+    "alpha": false,
+    "lodDist": 80,
+    "sway": 0
+   },
+   "of": "ph_tree_jacaranda",
+   "hi": "/__l5e/assets-v1/b3c25aa9-e317-4ff6-9e44-d3fec0af460d/ph_tree_jacaranda__trunk_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/c44fcc76-a753-499d-9a43-93f83e09c235/ph_tree_jacaranda__trunk_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/f011902e-aa0e-4f9a-8855-773090a6e36e/ph_tree_jacaranda_trunk_d.webp",
+   "normal": "/__l5e/assets-v1/6067dcaa-83cb-4817-9509-bc22daa52762/ph_tree_jacaranda_trunk_n.webp"
+  },
+  "ph_tree_sakura#trunk": {
+   "gz": true,
+   "hiTris": 1666,
+   "loTris": 151,
+   "meta": {
+    "rough": 0.9,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": true,
+    "alpha": false,
+    "lodDist": 80,
+    "sway": 0
+   },
+   "of": "ph_tree_sakura",
+   "hi": "/__l5e/assets-v1/b3c25aa9-e317-4ff6-9e44-d3fec0af460d/ph_tree_jacaranda__trunk_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/c44fcc76-a753-499d-9a43-93f83e09c235/ph_tree_jacaranda__trunk_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/f011902e-aa0e-4f9a-8855-773090a6e36e/ph_tree_jacaranda_trunk_d.webp",
+   "normal": "/__l5e/assets-v1/6067dcaa-83cb-4817-9509-bc22daa52762/ph_tree_jacaranda_trunk_n.webp"
+  },
+  "ph_tree_jacaranda#branches": {
+   "gz": true,
+   "hiTris": 4600,
+   "loTris": 0,
+   "meta": {
+    "rough": 0.9,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": true,
+    "alpha": false,
+    "lodDist": 80,
+    "sway": 0
+   },
+   "of": "ph_tree_jacaranda",
+   "hi": "/__l5e/assets-v1/eeb10fdc-3d33-4ca4-b99e-bf9919cc8bc8/ph_tree_jacaranda__branches_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/74298d8a-0a91-4de3-8adb-0d9098c79132/ph_tree_jacaranda__branches_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/021fd39e-0443-4a58-97f2-2f02472f87c1/ph_tree_jacaranda_branches_d.webp",
+   "normal": "/__l5e/assets-v1/8959396a-d42f-4656-98ba-efc3f8e33950/ph_tree_jacaranda_branches_n.webp"
+  },
+  "ph_tree_sakura#branches": {
+   "gz": true,
+   "hiTris": 4600,
+   "loTris": 0,
+   "meta": {
+    "rough": 0.9,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": true,
+    "alpha": false,
+    "lodDist": 80,
+    "sway": 0
+   },
+   "of": "ph_tree_sakura",
+   "hi": "/__l5e/assets-v1/eeb10fdc-3d33-4ca4-b99e-bf9919cc8bc8/ph_tree_jacaranda__branches_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/74298d8a-0a91-4de3-8adb-0d9098c79132/ph_tree_jacaranda__branches_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/021fd39e-0443-4a58-97f2-2f02472f87c1/ph_tree_jacaranda_branches_d.webp",
+   "normal": "/__l5e/assets-v1/8959396a-d42f-4656-98ba-efc3f8e33950/ph_tree_jacaranda_branches_n.webp"
+  },
+  "ph_tree_jacaranda#leaves": {
+   "gz": true,
+   "hiTris": 23999,
+   "loTris": 4200,
+   "meta": {
+    "rough": 0.75,
+    "metal": 0,
+    "foliage": 1,
+    "shadow": true,
+    "alpha": true,
+    "lodDist": 80,
+    "sway": 1
+   },
+   "of": "ph_tree_jacaranda",
+   "hi": "/__l5e/assets-v1/0420dcff-9797-4605-a706-d9d7b6b7963f/ph_tree_jacaranda__leaves_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/f3b4252f-c732-4b88-806d-f0ed8b1cfccd/ph_tree_jacaranda__leaves_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/39be891e-39cd-49bc-84e1-34c9bfd71bac/ph_tree_jacaranda_leaves_d.webp",
+   "normal": "/__l5e/assets-v1/51dfce78-05ac-4d1a-961d-23ee7478385d/ph_tree_jacaranda_leaves_n.webp"
+  },
+  "ph_tree_sakura#leaves": {
+   "gz": true,
+   "hiTris": 23999,
+   "loTris": 4200,
+   "meta": {
+    "rough": 0.75,
+    "metal": 0,
+    "foliage": 1,
+    "shadow": true,
+    "alpha": true,
+    "lodDist": 80,
+    "sway": 1
+   },
+   "of": "ph_tree_sakura",
+   "hi": "/__l5e/assets-v1/0420dcff-9797-4605-a706-d9d7b6b7963f/ph_tree_jacaranda__leaves_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/f3b4252f-c732-4b88-806d-f0ed8b1cfccd/ph_tree_jacaranda__leaves_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/a225a737-149c-4361-b1a6-84e0d6ec5541/ph_tree_sakura_leaves_d.webp",
+   "normal": "/__l5e/assets-v1/473f0e92-cad8-4ff2-9ec0-b1d203baba56/ph_tree_sakura_leaves_n.webp"
+  },
+  "ph_house#plaster": {
+   "gz": true,
+   "hiTris": 2866,
+   "loTris": 439,
+   "meta": {
+    "rough": 0.85,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": true,
+    "alpha": false,
+    "lodDist": 85
+   },
+   "of": "ph_house",
+   "hi": "/__l5e/assets-v1/37df7e9c-15e0-42e0-b537-b64f991daf25/ph_house__plaster_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/3ca70317-64b0-4fa6-b709-5ac45935a9ad/ph_house__plaster_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/0c6c2cfe-328e-4025-8666-7c62ac0012c7/ph_apt_plaster_d.webp",
+   "normal": "/__l5e/assets-v1/65688ac1-355e-4d1e-9a61-357ea3489bf0/ph_apt_plaster_n.webp"
+  },
+  "ph_house#objects": {
+   "gz": true,
+   "hiTris": 4722,
+   "loTris": 624,
+   "meta": {
+    "rough": 0.35,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": false,
+    "alpha": false,
+    "lodDist": 85
+   },
+   "of": "ph_house",
+   "hi": "/__l5e/assets-v1/a08e8606-cb5e-4f49-9870-83b3bc27b6f0/ph_house__objects_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/000d0992-3376-4b24-a128-2d784c5cd636/ph_house__objects_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/60004115-10d5-4953-918e-e8858d9bbfb9/ph_apt_objects_d.webp",
+   "normal": "/__l5e/assets-v1/628acd81-2e03-4ea1-a148-7896664d7233/ph_apt_objects_n.webp"
+  },
+  "ph_house#trim_01": {
+   "gz": true,
+   "hiTris": 488,
+   "loTris": 68,
+   "meta": {
+    "rough": 0.85,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": false,
+    "alpha": false,
+    "lodDist": 85
+   },
+   "of": "ph_house",
+   "hi": "/__l5e/assets-v1/ae0e662f-991e-4b8c-8e40-f5d3ebd2b572/ph_house__trim_01_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/204d2e6d-713b-4c07-9465-8059581faf43/ph_house__trim_01_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/d3f8d4cd-ac63-4867-93ff-891e662f9875/ph_apt_trim_01_d.webp",
+   "normal": "/__l5e/assets-v1/b88887e9-4328-4097-b8f1-65e9f2a8616a/ph_apt_trim_01_n.webp"
+  },
+  "ph_house#trim_02": {
+   "gz": true,
+   "hiTris": 1060,
+   "loTris": 124,
+   "meta": {
+    "rough": 0.85,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": false,
+    "alpha": false,
+    "lodDist": 85
+   },
+   "of": "ph_house",
+   "hi": "/__l5e/assets-v1/5ae70ce6-d4f2-4dd1-b6b7-d99f8e07e0c5/ph_house__trim_02_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/08e419cc-61c7-4ffa-9057-b5d7fa2a2d19/ph_house__trim_02_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/24126b2a-51cc-4863-bcc7-cc7bccad26f3/ph_apt_trim_02_d.webp",
+   "normal": "/__l5e/assets-v1/21a7b5ee-c341-4e7b-93d3-33ccc977b247/ph_apt_trim_02_n.webp"
+  },
+  "ph_block#plaster": {
+   "gz": true,
+   "hiTris": 9300,
+   "loTris": 966,
+   "meta": {
+    "rough": 0.85,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": true,
+    "alpha": false,
+    "lodDist": 110
+   },
+   "of": "ph_block",
+   "hi": "/__l5e/assets-v1/52f0c83b-0631-4bd8-9c81-4903ee2466f4/ph_block__plaster_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/6f2739e6-6906-4255-95b4-0095cdef1749/ph_block__plaster_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/0c6c2cfe-328e-4025-8666-7c62ac0012c7/ph_apt_plaster_d.webp",
+   "normal": "/__l5e/assets-v1/65688ac1-355e-4d1e-9a61-357ea3489bf0/ph_apt_plaster_n.webp"
+  },
+  "ph_block#objects": {
+   "gz": true,
+   "hiTris": 20158,
+   "loTris": 1726,
+   "meta": {
+    "rough": 0.35,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": false,
+    "alpha": false,
+    "lodDist": 110
+   },
+   "of": "ph_block",
+   "hi": "/__l5e/assets-v1/5af00214-2177-49e4-b320-3cc3e5560c19/ph_block__objects_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/0fa381a7-902f-4e2b-a0fb-682f573b8976/ph_block__objects_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/60004115-10d5-4953-918e-e8858d9bbfb9/ph_apt_objects_d.webp",
+   "normal": "/__l5e/assets-v1/628acd81-2e03-4ea1-a148-7896664d7233/ph_apt_objects_n.webp"
+  },
+  "ph_block#trim_01": {
+   "gz": true,
+   "hiTris": 880,
+   "loTris": 64,
+   "meta": {
+    "rough": 0.85,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": false,
+    "alpha": false,
+    "lodDist": 110
+   },
+   "of": "ph_block",
+   "hi": "/__l5e/assets-v1/255a9b8e-5027-4367-af40-bbe80da34030/ph_block__trim_01_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/96dcbf00-3d62-4b3f-8c5e-52f8d8a9ec0e/ph_block__trim_01_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/d3f8d4cd-ac63-4867-93ff-891e662f9875/ph_apt_trim_01_d.webp",
+   "normal": "/__l5e/assets-v1/b88887e9-4328-4097-b8f1-65e9f2a8616a/ph_apt_trim_01_n.webp"
+  },
+  "ph_block#trim_02": {
+   "gz": true,
+   "hiTris": 1908,
+   "loTris": 108,
+   "meta": {
+    "rough": 0.85,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": false,
+    "alpha": false,
+    "lodDist": 110
+   },
+   "of": "ph_block",
+   "hi": "/__l5e/assets-v1/d0e486ff-a03b-4c69-a8b9-b06b76dbdaf0/ph_block__trim_02_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/de7263db-9c46-4db7-b39f-5efb55c309fb/ph_block__trim_02_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/24126b2a-51cc-4863-bcc7-cc7bccad26f3/ph_apt_trim_02_d.webp",
+   "normal": "/__l5e/assets-v1/21a7b5ee-c341-4e7b-93d3-33ccc977b247/ph_apt_trim_02_n.webp"
+  },
+  "ph_city#plaster": {
+   "gz": true,
+   "hiTris": 21016,
+   "loTris": 1276,
+   "meta": {
+    "rough": 0.85,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": true,
+    "alpha": false,
+    "lodDist": 130
+   },
+   "of": "ph_city",
+   "hi": "/__l5e/assets-v1/f4adf9bd-70ab-4c93-acc7-27dca551f8d6/ph_city__plaster_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/a4a7c66b-d7e3-43f4-95c3-26fa3304cc53/ph_city__plaster_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/0c6c2cfe-328e-4025-8666-7c62ac0012c7/ph_apt_plaster_d.webp",
+   "normal": "/__l5e/assets-v1/65688ac1-355e-4d1e-9a61-357ea3489bf0/ph_apt_plaster_n.webp"
+  },
+  "ph_city#objects": {
+   "gz": true,
+   "hiTris": 56298,
+   "loTris": 1805,
+   "meta": {
+    "rough": 0.35,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": false,
+    "alpha": false,
+    "lodDist": 130
+   },
+   "of": "ph_city",
+   "hi": "/__l5e/assets-v1/62119c0e-25d4-439d-9819-745afde2156a/ph_city__objects_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/b973fbd3-d4f0-4c2a-b1b0-e77cef7f00ec/ph_city__objects_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/60004115-10d5-4953-918e-e8858d9bbfb9/ph_apt_objects_d.webp",
+   "normal": "/__l5e/assets-v1/628acd81-2e03-4ea1-a148-7896664d7233/ph_apt_objects_n.webp"
+  },
+  "ph_city#trim_01": {
+   "gz": true,
+   "hiTris": 1072,
+   "loTris": 66,
+   "meta": {
+    "rough": 0.85,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": false,
+    "alpha": false,
+    "lodDist": 130
+   },
+   "of": "ph_city",
+   "hi": "/__l5e/assets-v1/e9bac168-b87e-431d-895c-b6aedec73a65/ph_city__trim_01_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/5a34eedf-e11f-4e0e-97e7-b904e2a94863/ph_city__trim_01_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/d3f8d4cd-ac63-4867-93ff-891e662f9875/ph_apt_trim_01_d.webp",
+   "normal": "/__l5e/assets-v1/b88887e9-4328-4097-b8f1-65e9f2a8616a/ph_apt_trim_01_n.webp"
+  },
+  "ph_city#trim_02": {
+   "gz": true,
+   "hiTris": 2332,
+   "loTris": 112,
+   "meta": {
+    "rough": 0.85,
+    "metal": 0,
+    "foliage": 0,
+    "shadow": false,
+    "alpha": false,
+    "lodDist": 130
+   },
+   "of": "ph_city",
+   "hi": "/__l5e/assets-v1/0c31f2db-b0cd-4589-9b06-2fe337bcda75/ph_city__trim_02_hi.pmesh.gz",
+   "lo": "/__l5e/assets-v1/095f9f39-7e7c-4943-8a6a-bff9d2278cc5/ph_city__trim_02_lo.pmesh.gz",
+   "diffuse": "/__l5e/assets-v1/24126b2a-51cc-4863-bcc7-cc7bccad26f3/ph_apt_trim_02_d.webp",
+   "normal": "/__l5e/assets-v1/21a7b5ee-c341-4e7b-93d3-33ccc977b247/ph_apt_trim_02_n.webp"
+  }
+ }
+}
